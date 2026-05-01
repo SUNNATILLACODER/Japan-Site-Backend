@@ -18,10 +18,7 @@ async def on_startup():
 
 async def main() -> None:
     dp.startup.register(on_startup)
-    try:
-        await dp.start_polling(bot)
-    finally:
-        await bot.session.close()
+    await dp.start_polling(bot)
 
 
 if __name__ == "__main__":

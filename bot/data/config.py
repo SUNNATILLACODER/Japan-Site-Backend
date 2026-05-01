@@ -1,8 +1,10 @@
 from environs import Env
 import os
 
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 env = Env()
-env.read_env(path=os.path.join('envs', '.env'))
+env.read_env('../envs/.env')
 
 
 BOT_TOKEN = env.str("BOT_TOKEN")

@@ -18,5 +18,4 @@ async def set_default_commands():
             request_timeout=15,
         )
     except Exception:
-        # Telegram vaqtincha ishlamasa ham bot process yiqilib ketmasin.
         logger.exception("Failed to set default bot commands")
