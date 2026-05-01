@@ -1,4 +1,7 @@
 import logging
+import threading
+from asyncio import TimeoutError as AsyncTimeoutError
+from asyncio import wait_for
 from html import escape
 
 from asgiref.sync import async_to_sync
@@ -30,15 +33,25 @@ class ContactCreateApiView(APIView):
             return Response(data=serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         contact = serializer.save()
-        try:
-            async_to_sync(self.send_message)(serializer.validated_data)
-        except Exception:
-            logger.exception("Failed to send Telegram notification for contact id=%s", contact.pk)
+        self._send_message_in_background(serializer.validated_data, contact.pk)
 
         return Response(
             data={'message': 'Contact successfully saved'},
             status=status.HTTP_201_CREATED,
         )
+
+    def _send_message_in_background(self, data, contact_id):
+        threading.Thread(
+            target=self._safe_send_message_sync,
+            args=(data, contact_id),
+            daemon=True,
+        ).start()
+
+    def _safe_send_message_sync(self, data, contact_id):
+        try:
+            async_to_sync(self.send_message)(data)
+        except Exception:
+            logger.exception("Failed to send Telegram notification for contact id=%s", contact_id)
 
     async def send_message(self, data):
         name = escape(str(data.get('name', '')))
@@ -50,6 +63,12 @@ class ContactCreateApiView(APIView):
             f"📞 <b>Phone:</b> {phone_number}\n"
             f"✍️ <b>Message:</b> {message}\n"
         )
-        await bot.send_message(chat_id=CHANNELS[0], text=info, parse_mode='HTML')
-        await bot.session.close()
+        try:
+            await wait_for(
+                bot.send_message(chat_id=CHANNELS[0], text=info, parse_mode='HTML'),
+                timeout=10,
+            )
+            await bot.session.close()
+        except AsyncTimeoutError:
+            logger.error("Telegram send timeout for contact notification")
 
