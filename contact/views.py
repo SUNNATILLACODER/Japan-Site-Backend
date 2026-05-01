@@ -1,7 +1,4 @@
 import logging
-import threading
-from asyncio import TimeoutError as AsyncTimeoutError
-from asyncio import wait_for
 from html import escape
 
 from asgiref.sync import async_to_sync
@@ -14,6 +11,20 @@ from bot.loader import bot
 from .serializers import ContactSerializer
 
 logger = logging.getLogger(__name__)
+
+
+async def send_message(data):
+    name = escape(str(data.get('name', '')))
+    phone_number = escape(str(data.get('phone_number', '')))
+    message = escape(str(data.get('message', '')))
+    info = (
+        "🛒 <b>New order</b>\n"
+        f"👤 <b>Name:</b> {name}\n"
+        f"📞 <b>Phone:</b> {phone_number}\n"
+        f"✍️ <b>Message:</b> {message}\n"
+    )
+    await bot.send_message(chat_id=CHANNELS[0], text=info, parse_mode='HTML')
+    await bot.session.close()
 
 
 class ContactCreateApiView(APIView):
@@ -32,43 +43,12 @@ class ContactCreateApiView(APIView):
         if not serializer.is_valid():
             return Response(data=serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        contact = serializer.save()
-        self._send_message_in_background(serializer.validated_data, contact.pk)
-
+        serializer.save()
+        async_to_sync(send_message)(serializer.data)
         return Response(
             data={'message': 'Contact successfully saved'},
             status=status.HTTP_201_CREATED,
         )
 
-    def _send_message_in_background(self, data, contact_id):
-        threading.Thread(
-            target=self._safe_send_message_sync,
-            args=(data, contact_id),
-            daemon=True,
-        ).start()
 
-    def _safe_send_message_sync(self, data, contact_id):
-        try:
-            async_to_sync(self.send_message)(data)
-        except Exception:
-            logger.exception("Failed to send Telegram notification for contact id=%s", contact_id)
-
-    async def send_message(self, data):
-        name = escape(str(data.get('name', '')))
-        phone_number = escape(str(data.get('phone_number', '')))
-        message = escape(str(data.get('message', '')))
-        info = (
-            "🛒 <b>New order</b>\n"
-            f"👤 <b>Name:</b> {name}\n"
-            f"📞 <b>Phone:</b> {phone_number}\n"
-            f"✍️ <b>Message:</b> {message}\n"
-        )
-        try:
-            await wait_for(
-                bot.send_message(chat_id=CHANNELS[0], text=info, parse_mode='HTML'),
-                timeout=10,
-            )
-            await bot.session.close()
-        except AsyncTimeoutError:
-            logger.error("Telegram send timeout for contact notification")
 
