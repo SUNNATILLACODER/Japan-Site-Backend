@@ -1,9 +1,11 @@
 .login-logo img {
-    width: 500px !important;
+    width: 100% !important;
+    max-width: 320px !important;
     height: auto !important;
+    border-radius: 8px;
 }
 
 .brand-logo img {
-    width: 200px !important;
+    width: 150px !important;
     height: auto !important;
 }
