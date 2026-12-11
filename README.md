@@ -111,6 +111,20 @@ python manage.py runserver
 
 ---
 
+## 🔑 Environment Variables
+
+All settings are read from `envs/.env` (see [`envs/.env.example`](envs/.env.example)).
+
+| Variable | Purpose |
+| :--- | :--- |
+| `SECRET_KEY`, `DEBUG` | Django core settings |
+| `DJANGO_ALLOWED_HOSTS`, `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS` | Allowed hosts and cross-origin access |
+| `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD` | Initial admin account |
+| `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_HOST`, `MYSQL_PORT` | MySQL connection |
+| `BOT_TOKEN`, `ADMINS`, `CHANNELS` | Telegram notification bot |
+
+---
+
 ## 📖 API Documentation Endpoints
 
 Once the application is running:
