@@ -59,7 +59,8 @@ Japan-Site-Backend/
 ├── shared/              # Common utilities, base models & helpers
 ├── templates/           # Email & web templates
 ├── docker-compose.yml   # Multi-service container orchestration
-├── Dockerfile           # Production container build definition
+├── dockerfiles/         # Production Dockerfile & entrypoint
+├── envs/                # Environment template (.env.example)
 ├── manage.py            # Django CLI management script
 └── requirements.txt     # Python dependencies
 ```
@@ -72,11 +73,11 @@ Japan-Site-Backend/
 
 ```bash
 # Clone the repository
-git clone https://github.com/sunnatila/Japan-Site-Backend.git
+git clone https://github.com/SUNNATILLACODER/Japan-Site-Backend.git
 cd Japan-Site-Backend
 
 # Setup environment variables
-cp .env.dist .env
+cp envs/.env.example envs/.env   # then fill in real values
 
 # Build and start services
 docker-compose up -d --build
@@ -94,6 +95,9 @@ source venv/bin/activate
 
 # Install requirements
 pip install -r requirements.txt
+
+# Configure environment (MySQL credentials, SECRET_KEY, BOT_TOKEN)
+cp envs/.env.example envs/.env
 
 # Apply migrations
 python manage.py migrate
@@ -119,6 +123,7 @@ Once the application is running:
 ## 👨‍💻 Author
 
 **Sunnatilla Sharipov**
-- GitHub: [@sunnatila](https://github.com/sunnatila)
-- Telegram: [@sunnatillasharipov](https://t.me/sunnatillasharipov)
+- GitHub: [@SUNNATILLACODER](https://github.com/SUNNATILLACODER)
+- Telegram: [@war1pov_developer](https://t.me/war1pov_developer)
+- Portfolio: [sunnatillasharipov.uz](https://sunnatillasharipov.uz)
 - Email: sunnatillasharipov6@gmail.com
